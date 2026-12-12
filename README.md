@@ -25,3 +25,19 @@ CipherGate is the Project 2 authentication service. It uses Express, MongoDB, bc
 | GET | `/api/admin` | Check admin access using a bearer access token |
 
 Run `npm test` in `server` for the API lifecycle test. It uses an in-memory data store.
+
+## Run the web app
+
+With the API running, open a second terminal in the project folder:
+
+```sh
+cd client
+npm ci
+npm run dev
+```
+
+Open http://localhost:5174. The frontend proxies API requests to port 5001. Keep both terminals running.
+
+Register an account, sign in, and open the dashboard to check your session or test admin access. New accounts receive the user role. The browser keeps the access token in memory and restores the session after a reload through the refresh cookie.
+
+Run `npm run build` in `client` to create the production bundle. With the API running, use `npm run preview` to check the built frontend locally.
