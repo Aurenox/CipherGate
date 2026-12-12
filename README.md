@@ -1,130 +1,213 @@
 # CipherGate
 
-A full-stack JWT authentication service built for **Trainlyze Web Development Task 3, Project 2**. Its React interface supports registration, sign-in, session restoration, and role checks against an Express API.
+CipherGate is a full-stack authentication and access management application developed as part of **Trainlyze Web Development Internship – Task 3, Project 2**.
+
+The application provides user authentication, JWT-based session management, protected API endpoints, and role-based access control through a modern, responsive interface.
+
+## Live Demo
+
+https://cipher-gate-nine.vercel.app
 
 ## Features
 
-- Email and password registration with bcrypt password hashing
-- Expiring JWT access tokens and rotating refresh tokens in an HttpOnly cookie
-- Session revocation on sign-out
-- Protected profile and admin endpoints with `401` and `403` responses
-- Persistent accounts and sessions in MongoDB
+- User registration and authentication
+- Secure password hashing using bcrypt
+- JWT-based access and refresh tokens
+- Automatic session restoration
+- HttpOnly refresh-token cookies
+- Role-based access control
+- Protected user and admin endpoints
+- Secure logout and session revocation
+- Persistent MongoDB database
+- Responsive user interface
 
-**Stack:** React, Vite, Node.js, Express, Mongoose, MongoDB Atlas
+## Tech Stack
 
-## Run locally
+| Component | Technology |
+|---|---|
+| Frontend | React, Vite |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas |
+| ODM | Mongoose |
+| Authentication | JSON Web Tokens (JWT) |
+| Password Security | bcrypt |
+| Icons | Lucide React |
+| Deployment | Vercel |
 
-You’ll need **Node.js 20+**, npm, and a MongoDB Atlas cluster.
+## Project Structure
 
-### 1. Install dependencies
+```text
+CipherGate/
+├── api/
+│   └── gateway.mjs
+├── client/
+│   ├── src/
+│   ├── scripts/
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── server/
+│   ├── src/
+│   ├── .env.example
+│   └── package.json
+├── .gitignore
+├── package.json
+├── vercel.json
+├── render.yaml
+└── README.md
+```
 
-Run from the CipherGate project folder. If you already installed both sets of dependencies, skip this step.
+## Getting Started
 
-```sh
+### Prerequisites
+
+- Node.js 20 or later (Node.js 22 recommended)
+- npm
+- MongoDB Atlas account
+- Git
+
+### 1. Install Dependencies
+
+Run the following commands from the project root:
+
+```bash
 npm --prefix server ci
 npm --prefix client ci
 ```
 
-### 2. Configure MongoDB and JWT secrets
+### 2. Configure Environment Variables
 
-Copy `server/.env.example` to `server/.env` if the file does not exist. Fill in these variables.
+Create a `.env` file inside the `server` directory using `.env.example` as a reference.
 
-| Variable | Value |
-| --- | --- |
-| `MONGODB_URI` | Full MongoDB connection string |
-| `MONGODB_DATABASE` | `ciphergate` |
-| `JWT_ACCESS_SECRET` | A randomly generated signing secret |
-| `JWT_REFRESH_SECRET` | A different randomly generated signing secret |
-| `PORT` | `5001` |
-| `CLIENT_ORIGIN` | `http://localhost:5174,http://127.0.0.1:5174` |
+```env
+PORT=5001
+MONGODB_URI=your_mongodb_connection_string
+MONGODB_DATABASE=ciphergate
+JWT_ACCESS_SECRET=your_access_secret
+JWT_REFRESH_SECRET=your_refresh_secret
+CLIENT_ORIGIN=http://localhost:5174,http://127.0.0.1:5174
+```
 
-To generate the two secrets, run this command twice and save one output per variable.
+Generate secure JWT secrets using:
 
-```sh
+```bash
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-**Get the URI from Atlas.** Create a database user with read/write access to `ciphergate` and add your current public IP under **Network Access**. Open your cluster’s **Connect** dialog, choose **Drivers**, and select **Node.js**. Copy the connection string and replace the database credential placeholders. If SRV DNS resolution fails, turn off **SRV Connection String** and copy the full `mongodb://` URI with its generated options intact. [Atlas connection guide](https://www.mongodb.com/docs/atlas/driver-connection/)
+Run the command twice to generate two different secrets.
 
-Git ignores `server/.env`. Keep the database URI and signing secrets there for local development.
+Never commit the `.env` file or expose database credentials and JWT secrets.
 
-### 3. Start the server and client
+### 3. Run the Backend
 
-Open two terminals in the **CipherGate project folder**.
+Open a terminal in the project root:
 
-**Terminal 1 · Express API**
-
-```sh
+```bash
 npm --prefix server run dev
 ```
 
-Wait for `CipherGate API listening on port 5001`. Check the API at [localhost:5001/api/health](http://127.0.0.1:5001/api/health).
+Backend URL:
 
-**Terminal 2 · React frontend**
+```text
+http://localhost:5001
+```
 
-```sh
+### 4. Run the Frontend
+
+Open another terminal in the project root:
+
+```bash
 npm --prefix client run dev
 ```
 
-Keep both terminals open and visit [localhost:5174](http://localhost:5174/). Vite forwards `/api` requests to the backend on port `5001`.
+Frontend URL:
 
-### Temporary demo
+```text
+http://localhost:5174
+```
 
-To try the interface without MongoDB, install both sets of dependencies and run this command from the project folder. Demo accounts and sessions are cleared when the process stops.
+Keep both terminals running while developing locally.
 
-```sh
+## Demo Mode
+
+Run the application without configuring MongoDB:
+
+```bash
 npm --prefix client run demo
 ```
 
-Open [127.0.0.1:5174](http://127.0.0.1:5174/).
+Demo accounts and sessions are temporary and cleared when the process stops.
 
-## API routes
+## API Endpoints
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/health` | Check API and database readiness |
-| POST | `/api/auth/register` | Create an account with email and password |
-| POST | `/api/auth/login` | Issue an access token and refresh cookie |
-| POST | `/api/auth/refresh` | Rotate the refresh cookie and issue an access token |
-| POST | `/api/auth/logout` | Revoke the session and clear the cookie |
-| GET | `/api/auth/me` | Read the profile using a Bearer access token |
-| GET | `/api/admin` | Require an active session and the admin role |
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | API and database health check |
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Authenticate a user |
+| POST | `/api/auth/refresh` | Refresh the access token |
+| POST | `/api/auth/logout` | Terminate the user session |
+| GET | `/api/auth/me` | Retrieve the authenticated user profile |
+| GET | `/api/admin` | Verify administrator access |
 
-New accounts receive the `user` role. To demonstrate admin access, register a test account in the MongoDB-backed app, update that account’s `role` to `admin` in the `ciphergate.users` collection, then sign in again and choose **Check admin access**.
+## Role-Based Access Control
 
-## Test and build
+CipherGate supports two user roles:
 
-```sh
+- **User:** Standard authenticated account.
+- **Admin:** Account with administrator access.
+
+New accounts are assigned the `user` role by default.
+
+To grant administrator access for testing, update the required user's `role` field to `admin` in the MongoDB `ciphergate.users` collection and sign in again.
+
+## Testing and Production Build
+
+Run backend tests:
+
+```bash
 npm --prefix server test
+```
+
+Build the frontend:
+
+```bash
 npm --prefix client run build
 ```
 
-The API lifecycle test uses an in-memory store. To check MongoDB persistence, register through the regular local app, restart the backend, and sign in with the same account again.
+## Deployment
 
-## Deploy to Render
+CipherGate is deployed on Vercel using a unified architecture, where the React frontend and backend API share the same domain.
 
-1. Push the project to a public GitHub repository.
-2. Create a Render Blueprint from the repository. The included `render.yaml` configures one service for both the web app and API.
-3. Enter `MONGODB_URI` in Render’s environment settings and allow the Render service to connect in Atlas. Render generates the JWT secrets.
-4. Open the deployed URL and verify registration, login, session restoration, and sign-out.
-5. Submit the public GitHub repository URL and working deployment URL through the Trainlyze Google Form.
+The included `vercel.json` handles build settings, output configuration, and API routing.
 
-## Deploy to Vercel
+### Vercel Configuration
 
-1. Import the CipherGate GitHub repository in Vercel. Leave **Root Directory** at the repository root. The included `vercel.json` configures the install, build, output folder, and API rewrites.
-2. Add these variables in the Vercel project before you deploy.
+| Setting | Value |
+|---|---|
+| Root Directory | `./` |
+| Framework Preset | Vite |
+| Node.js | 22.x |
+| Build Command | `npm --prefix client run build` |
+| Output Directory | `client/dist` |
+| Install Command | `npm --prefix client ci --include=dev && npm --prefix server ci --omit=dev` |
 
-   | Key | Value |
-   | --- | --- |
-   | `MONGODB_URI` | Your full Atlas connection string |
-   | `MONGODB_DATABASE` | `ciphergate` |
-   | `JWT_ACCESS_SECRET` | A randomly generated signing secret |
-   | `JWT_REFRESH_SECRET` | A different randomly generated signing secret |
-   | `CLIENT_ORIGIN` | Optional exact HTTPS origin for a custom frontend domain, without a trailing slash |
+### Production Environment Variables
 
-3. Allow your deployed backend to reach your Atlas cluster. Keep the credentials in Vercel's environment settings.
-4. Deploy. On the deployed domain, open `/api/health` and expect `{"status":"ok"}`. Then test registration, sign-in, page reload, and sign-out.
+```env
+MONGODB_URI=your_mongodb_connection_string
+MONGODB_DATABASE=ciphergate
+JWT_ACCESS_SECRET=your_access_secret
+JWT_REFRESH_SECRET=your_refresh_secret
+CLIENT_ORIGIN=https://cipher-gate-nine.vercel.app
+```
 
-Both the built UI and the API share the same Vercel domain. For the default Vercel domains, keep **Automatically expose System Environment Variables** enabled so the backend can authorize the project and preview origins.
+Configure these variables in the Vercel project settings and ensure MongoDB Atlas permits connections from the deployed backend.
 
-[Deploying with Vercel Functions](https://vercel.com/docs/functions/runtimes/node-js)
+## Developer
+
+**Saurav B**
+
+Developed as part of the Web Development Internship at **Trainlyze Technologies**.
+
+GitHub: https://github.com/Aurenox
