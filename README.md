@@ -108,3 +108,23 @@ The API lifecycle test uses an in-memory store. To check MongoDB persistence, re
 3. Enter `MONGODB_URI` in Render’s environment settings and allow the Render service to connect in Atlas. Render generates the JWT secrets.
 4. Open the deployed URL and verify registration, login, session restoration, and sign-out.
 5. Submit the public GitHub repository URL and working deployment URL through the Trainlyze Google Form.
+
+## Deploy to Vercel
+
+1. Import the CipherGate GitHub repository in Vercel. Leave **Root Directory** at the repository root. The included `vercel.json` configures the install, build, output folder, and API rewrites.
+2. Add these variables in the Vercel project before you deploy.
+
+   | Key | Value |
+   | --- | --- |
+   | `MONGODB_URI` | Your full Atlas connection string |
+   | `MONGODB_DATABASE` | `ciphergate` |
+   | `JWT_ACCESS_SECRET` | A randomly generated signing secret |
+   | `JWT_REFRESH_SECRET` | A different randomly generated signing secret |
+   | `CLIENT_ORIGIN` | Optional exact HTTPS origin for a custom frontend domain, without a trailing slash |
+
+3. Allow your deployed backend to reach your Atlas cluster. Keep the credentials in Vercel's environment settings.
+4. Deploy. On the deployed domain, open `/api/health` and expect `{"status":"ok"}`. Then test registration, sign-in, page reload, and sign-out.
+
+Both the built UI and the API share the same Vercel domain. For the default Vercel domains, keep **Automatically expose System Environment Variables** enabled so the backend can authorize the project and preview origins.
+
+[Deploying with Vercel Functions](https://vercel.com/docs/functions/runtimes/node-js)

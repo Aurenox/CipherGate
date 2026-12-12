@@ -1,0 +1,6 @@
+{
+  "name": "ciphergate",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "scripts": { "build": "npm --prefix client run build" }
+}
