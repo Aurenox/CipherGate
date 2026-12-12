@@ -1,8 +1,6 @@
 # CipherGate
 
-CipherGate is a full-stack authentication and access management application developed as part of **Trainlyze Web Development Internship – Task 3, Project 2**.
-
-The application provides user authentication, JWT-based session management, protected API endpoints, and role-based access control through a modern, responsive interface.
+CipherGate is a full-stack authentication and access management application that provides secure user authentication, JWT-based session management, and role-based access control through a modern, responsive interface.
 
 ## Live Demo
 
@@ -10,14 +8,14 @@ https://cipher-gate-nine.vercel.app
 
 ## Features
 
-- User registration and authentication
+- User registration and login
 - Secure password hashing using bcrypt
-- JWT-based access and refresh tokens
+- JWT access and refresh tokens
 - Automatic session restoration
 - HttpOnly refresh-token cookies
-- Role-based access control
-- Protected user and admin endpoints
-- Secure logout and session revocation
+- Role-based access control (RBAC)
+- Protected user and administrator endpoints
+- Session revocation and secure logout
 - Persistent MongoDB database
 - Responsive user interface
 
@@ -30,8 +28,7 @@ https://cipher-gate-nine.vercel.app
 | Database | MongoDB Atlas |
 | ODM | Mongoose |
 | Authentication | JSON Web Tokens (JWT) |
-| Password Security | bcrypt |
-| Icons | Lucide React |
+| Password Hashing | bcrypt |
 | Deployment | Vercel |
 
 ## Project Structure
@@ -61,7 +58,7 @@ CipherGate/
 
 ### Prerequisites
 
-- Node.js 20 or later (Node.js 22 recommended)
+- Node.js 20 or later
 - npm
 - MongoDB Atlas account
 - Git
@@ -98,7 +95,7 @@ Run the command twice to generate two different secrets.
 
 Never commit the `.env` file or expose database credentials and JWT secrets.
 
-### 3. Run the Backend
+### 3. Start the Backend
 
 Open a terminal in the project root:
 
@@ -112,7 +109,7 @@ Backend URL:
 http://localhost:5001
 ```
 
-### 4. Run the Frontend
+### 4. Start the Frontend
 
 Open another terminal in the project root:
 
@@ -126,11 +123,11 @@ Frontend URL:
 http://localhost:5174
 ```
 
-Keep both terminals running while developing locally.
+Keep both terminals running during local development.
 
 ## Demo Mode
 
-Run the application without configuring MongoDB:
+To explore the application without configuring MongoDB:
 
 ```bash
 npm --prefix client run demo
@@ -142,26 +139,26 @@ Demo accounts and sessions are temporary and cleared when the process stops.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | API and database health check |
+| GET | `/api/health` | Check API and database health |
 | POST | `/api/auth/register` | Register a new user |
 | POST | `/api/auth/login` | Authenticate a user |
 | POST | `/api/auth/refresh` | Refresh the access token |
-| POST | `/api/auth/logout` | Terminate the user session |
-| GET | `/api/auth/me` | Retrieve the authenticated user profile |
+| POST | `/api/auth/logout` | Revoke the user session |
+| GET | `/api/auth/me` | Retrieve the authenticated profile |
 | GET | `/api/admin` | Verify administrator access |
 
 ## Role-Based Access Control
 
 CipherGate supports two user roles:
 
-- **User:** Standard authenticated account.
-- **Admin:** Account with administrator access.
+- **User:** Standard authenticated account with access to protected user resources.
+- **Admin:** Account with access to administrator-protected endpoints.
 
-New accounts are assigned the `user` role by default.
+New accounts receive the `user` role by default.
 
-To grant administrator access for testing, update the required user's `role` field to `admin` in the MongoDB `ciphergate.users` collection and sign in again.
+To grant administrator access for testing, update the selected user's `role` field to `admin` in the `ciphergate.users` MongoDB collection and sign in again.
 
-## Testing and Production Build
+## Testing
 
 Run backend tests:
 
@@ -169,7 +166,7 @@ Run backend tests:
 npm --prefix server test
 ```
 
-Build the frontend:
+Create a production frontend build:
 
 ```bash
 npm --prefix client run build
@@ -177,9 +174,9 @@ npm --prefix client run build
 
 ## Deployment
 
-CipherGate is deployed on Vercel using a unified architecture, where the React frontend and backend API share the same domain.
+CipherGate uses a unified Vercel deployment architecture, allowing the React frontend and Express API to operate under the same domain.
 
-The included `vercel.json` handles build settings, output configuration, and API routing.
+The included `vercel.json` handles build configuration and API routing.
 
 ### Vercel Configuration
 
@@ -187,7 +184,7 @@ The included `vercel.json` handles build settings, output configuration, and API
 |---|---|
 | Root Directory | `./` |
 | Framework Preset | Vite |
-| Node.js | 22.x |
+| Node.js Version | 22.x |
 | Build Command | `npm --prefix client run build` |
 | Output Directory | `client/dist` |
 | Install Command | `npm --prefix client ci --include=dev && npm --prefix server ci --omit=dev` |
@@ -202,12 +199,19 @@ JWT_REFRESH_SECRET=your_refresh_secret
 CLIENT_ORIGIN=https://cipher-gate-nine.vercel.app
 ```
 
-Configure these variables in the Vercel project settings and ensure MongoDB Atlas permits connections from the deployed backend.
+Add these variables in the Vercel project settings and configure MongoDB Atlas network access to allow backend connections.
+
+## Security
+
+- Passwords are hashed before database storage.
+- Access tokens have a limited lifetime.
+- Refresh tokens are rotated and stored in HttpOnly cookies.
+- Protected endpoints enforce authentication and authorization.
+- Sessions are revoked upon logout.
+- Sensitive credentials are managed through environment variables.
 
 ## Developer
 
 **Saurav B**
-
-Developed as part of the Web Development Internship at **Trainlyze Technologies**.
 
 GitHub: https://github.com/Aurenox
