@@ -14,6 +14,17 @@ CipherGate is the Project 2 authentication service. It uses Express, MongoDB, bc
 
 4. Run `npm run dev`. The API listens at `http://127.0.0.1:5001`.
 
+### Get the MongoDB connection string
+
+1. Open [MongoDB Atlas](https://cloud.mongodb.com/) and select your cluster.
+2. In Atlas, create a database user with read/write access to the `ciphergate` database. Add your current IP address under **Network Access** for local development.
+3. Go to **Clusters → Connect → Drivers → Node.js**. Copy the generated connection string and replace its credentials with your database username and password.
+4. Set `MONGODB_URI` in `server/.env`. If SRV DNS resolution fails, turn off **SRV Connection String** in the same Atlas dialog and copy the full `mongodb://` URI, including the options Atlas provides.
+
+The connection string belongs in `server/.env` locally and in Render's backend environment variables when hosted. Git ignores the local `.env` file.
+
+[MongoDB Atlas driver connection guide](https://www.mongodb.com/docs/atlas/driver-connection/)
+
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/api/health` | Check the API |
