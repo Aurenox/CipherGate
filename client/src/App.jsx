@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, CircleAlert, Eye, EyeOff, KeyRound, LockKeyhole, LogOut, Shield, UserRound } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CircleAlert, Eye, EyeOff, KeyRound, LockKeyhole, LogOut, Shield, UserRound, Fingerprint, Activity, Layers3 } from 'lucide-react';
 import { request } from './api.js';
 
 const action = (name, body = {}) => request('auth/' + name, { method: 'POST', body });
@@ -43,9 +43,9 @@ function AuthForm({ onSignIn }) {
 
   return (
     <section className="panel" aria-labelledby="form-title">
-      <div className="panel-icon"><KeyRound size={23} /></div>
+      <div className="panel-icon"><KeyRound size={22} /></div>
       <h1 id="form-title">{registering ? 'Create an account' : 'Sign in'}</h1>
-      <p className="muted">{registering ? 'Set up your CipherGate account.' : 'Access your CipherGate account.'}</p>
+      <p className="muted">{registering ? 'Create your credentials to access your workspace.' : 'Enter your credentials to access your workspace.'}</p>
       <form onSubmit={submit} className="auth-form">
         <label className="field">Email address
           <input type="email" autoComplete="email" required maxLength={254} value={email}
@@ -130,10 +130,10 @@ function Dashboard({ session, onSession, onSignOut }) {
   }
 
   return (
-    <section className="panel" aria-labelledby="dashboard-title">
-      <div className="panel-icon"><UserRound size={23} /></div>
+    <section className="panel dashboard" aria-labelledby="dashboard-title">
+      <div className="panel-icon"><UserRound size={22} /></div>
       <h1 id="dashboard-title">Your account</h1>
-      <p className="muted">Manage your current session and check access.</p>
+      <p className="muted">Review your account and verify the permissions for this session.</p>
       <dl className="account-data">
         <div><dt>Email</dt><dd>{session.user.email}</dd></div>
         <div><dt>Role</dt><dd className="role-label">{session.user.role}</dd></div>
@@ -141,12 +141,12 @@ function Dashboard({ session, onSession, onSignOut }) {
       {message && <Notice message={message} />}
       <div className="account-actions">
         <button className="primary" disabled={busy} onClick={() => checkAccess('auth/me', 'Your session is active.')}>
-          Check session <ArrowRight size={18} />
+          <Activity size={17} /> Check session
         </button>
         <button className="secondary" disabled={busy} onClick={() => checkAccess('admin', 'Admin access granted.')}>
           <Shield size={18} /> Check admin access
         </button>
-        <button className="secondary" disabled={busy} onClick={signOut}><LogOut size={18} /> Sign out</button>
+        <button className="secondary signout" disabled={busy} onClick={signOut}><LogOut size={18} /> Sign out</button>
       </div>
     </section>
   );
@@ -164,25 +164,32 @@ export function App() {
       .finally(() => setLoading(false));
   }, []);
 
+  const brand = <div className="brand"><span className="brand-mark"><Shield size={21} /></span>CipherGate</div>;
+
   return (
-    <main className="layout">
-      <aside className="identity">
-        <div className="brand"><span className="brand-mark"><Shield size={22} /></span>CipherGate</div>
-        <div className="identity-content">
-          <div className="identity-art" aria-hidden="true">
-            <div className="orbit outer"></div><div className="orbit inner"></div>
-            <div className="lock"><LockKeyhole size={62} strokeWidth={1.3} /></div>
-          </div>
-          <p className="identity-label">Account access</p>
-          <p className="identity-heading">Identity and session management</p>
-        </div>
-      </aside>
+    <main className={session ? 'layout signed-in' : 'layout'}>
+      {session ? <header className="account-header">{brand}<span className="session-label"><span /> Signed in</span></header>
+        : <aside className="identity">
+            {brand}
+            <div className="identity-content">
+              <div className="identity-art" aria-hidden="true">
+                <div className="orbit outer"></div><div className="orbit inner"></div>
+                <span className="satellite top"><Fingerprint size={24} /></span>
+                <span className="satellite bottom"><Layers3 size={23} /></span>
+                <div className="lock"><LockKeyhole size={62} strokeWidth={1.4} /></div>
+              </div>
+              <div className="identity-copy">
+                <p className="identity-heading">Identity and access</p>
+                <p className="identity-description">Manage your account, session, and permissions in one place.</p>
+              </div>
+            </div>
+          </aside>}
       <div className="workspace">
-        {loading ? <p className="muted" role="status">Checking your session…</p> : session
+        {loading ? <div className="loading" role="status">Checking your session…</div> : session
           ? <Dashboard session={session} onSession={setSession} onSignOut={() => setSession(null)} />
           : <div className="form-shell">{restoreError && <Notice message={{ type: 'error', text: restoreError }} />}
-            <AuthForm onSignIn={(next) => { setRestoreError(''); setSession(next); }} />
-          </div>}
+              <AuthForm onSignIn={(next) => { setRestoreError(''); setSession(next); }} />
+            </div>}
       </div>
     </main>
   );

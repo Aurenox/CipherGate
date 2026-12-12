@@ -15,7 +15,7 @@ const emailOf = (body) => typeof body?.email === 'string' ? body.email.trim().to
 const validPassword = (password) => typeof password === 'string'
   && [...password].length >= 12 && Buffer.byteLength(password, 'utf8') <= 72;
 
-export function createApp({ accessSecret, refreshSecret, origins = [], secureCookies = false, store = database }) {
+export function createApp({ accessSecret, refreshSecret, origins = [], secureCookies = false, webRoot, databaseReady = () => true, store = database }) {
   if (typeof accessSecret !== 'string' || typeof refreshSecret !== 'string'
     || Buffer.byteLength(accessSecret) < 32 || Buffer.byteLength(refreshSecret) < 32
     || accessSecret === refreshSecret) {
@@ -69,7 +69,9 @@ export function createApp({ accessSecret, refreshSecret, origins = [], secureCoo
     next();
   }
 
-  app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+  app.get('/api/health', (_req, res) => databaseReady()
+    ? res.json({ status: 'ok' })
+    : res.status(503).json({ status: 'unavailable' }));
 
   app.post('/api/auth/register', async (req, res) => {
     const email = emailOf(req.body);
@@ -135,6 +137,12 @@ export function createApp({ accessSecret, refreshSecret, origins = [], secureCoo
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Admin access required.' });
     res.json({ message: 'Admin access granted.' });
   });
+  if (webRoot) {
+    app.use(express.static(webRoot, { setHeaders(res) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+    }}));
+  }
   app.use((_req, res) => res.status(404).json({ message: 'Route not found.' }));
   app.use((error, _req, res, _next) => {
     if (error.type === 'entity.parse.failed') return res.status(400).json({ message: 'Invalid JSON.' });

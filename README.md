@@ -51,3 +51,11 @@ npm --prefix client run demo
 ```
 
 Open http://127.0.0.1:5174. This command starts both the frontend and API. Demo accounts and sessions are kept in memory until the command stops.
+
+## Deploy to Render
+
+1. Push CipherGate to its own public GitHub repository.
+2. Create a Render Blueprint from that repository. Render reads the included `render.yaml` and uses one web service for the React app and Express API.
+3. Supply `MONGODB_URI` as a Render environment secret. Permit the Render service to connect to your Atlas cluster and give its database user access to the `ciphergate` database. Render generates both JWT secrets.
+4. After deployment, open the Render URL. Confirm registration and login, then reload the page and check that the session restores. Use `/api/health` to check database connectivity.
+5. Submit the public GitHub repository and working Render URL through the Trainlyze Google Form.
