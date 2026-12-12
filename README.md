@@ -41,3 +41,13 @@ Open http://localhost:5174. The frontend proxies API requests to port 5001. Keep
 Register an account, sign in, and open the dashboard to check your session or test admin access. New accounts receive the user role. The browser keeps the access token in memory and restores the session after a reload through the refresh cookie.
 
 Run `npm run build` in `client` to create the production bundle. With the API running, use `npm run preview` to check the built frontend locally.
+
+## Run a temporary demo
+
+After installing dependencies in both `server` and `client`, run this from the CipherGate folder:
+
+```sh
+npm --prefix client run demo
+```
+
+Open http://127.0.0.1:5174. This command starts both the frontend and API. Demo accounts and sessions are kept in memory until the command stops.
